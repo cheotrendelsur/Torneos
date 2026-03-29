@@ -30,3 +30,8 @@
     -webkit-backdrop-filter: blur(16px);
   }
 }
+
+/* Oculta nav inferior cuando hay modal abierto */
+.modal-open nav {
+  display: none;
+}

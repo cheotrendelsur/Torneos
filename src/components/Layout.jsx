@@ -78,7 +78,7 @@ const playerNavItems = [
 
 const organizerNavItems = [
   { to: '/dashboard',          label: 'Inicio',     icon: 'home'    },
-  { to: '/organizer/hub',      label: 'Torneos',    icon: 'hub'     },
+  { to: '/tournaments',        label: 'Torneos',    icon: 'trophy'  },
   { to: '/tournaments/create', label: 'Crear',      icon: 'plus'    },
   { to: '/results/input',      label: 'Marcadores', icon: 'results' },
   { to: '/profile',            label: 'Perfil',     icon: 'user'    },

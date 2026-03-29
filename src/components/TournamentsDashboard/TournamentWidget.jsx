@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
 
 function formatDateRange(start, end) {
@@ -76,68 +78,168 @@ function StatusBadge({ status }) {
   )
 }
 
-export default function TournamentWidget({ tournament, organizerUsername, onClick }) {
-  const dateRange   = formatDateRange(tournament?.start_date, tournament?.end_date)
-  const sportName   = tournament?.sports?.name
-  const categories  = tournament?.categories ?? []
+function StartConfirmModal({ tournamentName, onConfirm, onCancel }) {
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center px-4">
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-base-950/85 backdrop-blur-sm"
+        onClick={onCancel}
+      />
+
+      {/* Panel */}
+      <div className="relative w-full max-w-sm bg-surface-900 border border-border-default rounded-2xl p-6 shadow-card animate-fade-up">
+
+        {/* Icon */}
+        <div className="w-12 h-12 rounded-2xl bg-neon-300/10 border border-neon-300/20 flex items-center justify-center mx-auto mb-4">
+          <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6 text-neon-300"
+            stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="5,3 19,12 5,21" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+
+        <h3 className="text-ink-primary text-base font-semibold text-center leading-snug mb-2">
+          ¿Iniciar torneo?
+        </h3>
+        <p className="text-ink-muted text-xs text-center leading-relaxed mb-1">
+          <span className="text-ink-secondary font-medium">"{tournamentName}"</span>
+        </p>
+        <p className="text-ink-muted text-xs text-center leading-relaxed mb-6">
+          Esta acción iniciará el torneo y no se podrá volver atrás.
+        </p>
+
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 py-3 rounded-xl text-sm font-medium
+                       bg-surface-800 border border-border-default
+                       text-ink-secondary hover:text-ink-primary hover:border-border-strong
+                       transition-all duration-200"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="flex-1 py-3 rounded-xl text-sm font-semibold
+                       bg-neon-300 hover:bg-neon-200 active:bg-neon-400
+                       text-base-950 shadow-neon-sm hover:shadow-neon-md
+                       transition-all duration-200"
+          >
+            Sí, iniciar
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function TournamentWidget({ tournament, organizerUsername, onClick, readonly = false }) {
+  const [confirmOpen, setConfirmOpen] = useState(false)
+
+  const dateRange     = formatDateRange(tournament?.start_date, tournament?.end_date)
+  const sportName     = tournament?.sports?.name
+  const categories    = tournament?.categories ?? []
   const categoryNames = categories.map(c => c.name).join(', ')
-  const fee         = tournament?.inscription_fee
+  const fee           = tournament?.inscription_fee
+
+  function handleStartClick(e) {
+    e.stopPropagation()
+    setConfirmOpen(true)
+  }
+
+  function handleConfirm() {
+    setConfirmOpen(false)
+    // TASK-004: implementar inicio real del torneo
+    console.log('Iniciando TASK-004...')
+  }
+
+  function handleCancel() {
+    setConfirmOpen(false)
+  }
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="w-full text-left bg-surface-900 border border-border-default rounded-2xl p-4
-                 hover:border-border-strong hover:shadow-card active:scale-[0.99]
-                 transition-all duration-200"
-    >
-      {/* Header row: name + status */}
-      <div className="flex items-start justify-between gap-2 mb-2.5">
-        <p className="text-ink-primary text-sm font-semibold leading-snug flex-1 min-w-0 truncate">
-          {tournament?.name ?? '—'}
-        </p>
-        {tournament?.status && <StatusBadge status={tournament.status} />}
+    <>
+      <div
+        onClick={!readonly ? onClick : undefined}
+        className={`w-full text-left bg-surface-900 border border-border-default rounded-2xl p-4
+                   transition-all duration-200
+                   ${readonly
+                     ? 'opacity-70'
+                     : 'hover:border-border-strong hover:shadow-card active:scale-[0.99] cursor-pointer'
+                   }`}
+      >
+        {/* Header row: name + status */}
+        <div className="flex items-start justify-between gap-2 mb-2.5">
+          <p className="text-ink-primary text-sm font-semibold leading-snug flex-1 min-w-0 truncate">
+            {tournament?.name ?? '—'}
+          </p>
+          {tournament?.status && <StatusBadge status={tournament.status} />}
+        </div>
+
+        {/* Info rows */}
+        <div className="space-y-1.5">
+          {tournament?.location && (
+            <div className="flex items-center gap-2">
+              <IconLocation />
+              <span className="text-ink-muted text-xs truncate">{tournament.location}</span>
+            </div>
+          )}
+
+          {organizerUsername && (
+            <div className="flex items-center gap-2">
+              <IconUser />
+              <span className="text-ink-muted text-xs truncate">Org: {organizerUsername}</span>
+            </div>
+          )}
+
+          {dateRange && (
+            <div className="flex items-center gap-2">
+              <IconCalendar />
+              <span className="text-ink-muted text-xs">{dateRange}</span>
+            </div>
+          )}
+
+          {categoryNames && (
+            <div className="flex items-center gap-2">
+              <IconTag />
+              <span className="text-ink-muted text-xs truncate">
+                {sportName ? `${sportName} · ` : ''}{categoryNames}
+              </span>
+            </div>
+          )}
+
+          {fee != null && (
+            <div className="flex items-center gap-2">
+              <IconMoney />
+              <span className="text-ink-muted text-xs">${fee}/dupla</span>
+            </div>
+          )}
+        </div>
+
+        {/* Start button — only for active (non-readonly) widgets */}
+        {!readonly && (
+          <button
+            type="button"
+            onClick={handleStartClick}
+            className="mt-4 w-full py-3 rounded-xl text-sm font-semibold
+                       bg-neon-300 hover:bg-neon-200 active:bg-neon-400
+                       text-base-950 shadow-neon-sm hover:shadow-neon-md
+                       transition-all duration-200"
+          >
+            Listo para iniciar
+          </button>
+        )}
       </div>
 
-      {/* Info rows */}
-      <div className="space-y-1.5">
-        {tournament?.location && (
-          <div className="flex items-center gap-2">
-            <IconLocation />
-            <span className="text-ink-muted text-xs truncate">{tournament.location}</span>
-          </div>
-        )}
-
-        {organizerUsername && (
-          <div className="flex items-center gap-2">
-            <IconUser />
-            <span className="text-ink-muted text-xs truncate">Org: {organizerUsername}</span>
-          </div>
-        )}
-
-        {dateRange && (
-          <div className="flex items-center gap-2">
-            <IconCalendar />
-            <span className="text-ink-muted text-xs">{dateRange}</span>
-          </div>
-        )}
-
-        {categoryNames && (
-          <div className="flex items-center gap-2">
-            <IconTag />
-            <span className="text-ink-muted text-xs truncate">
-              {sportName ? `${sportName} · ` : ''}{categoryNames}
-            </span>
-          </div>
-        )}
-
-        {fee != null && (
-          <div className="flex items-center gap-2">
-            <IconMoney />
-            <span className="text-ink-muted text-xs">${fee}/dupla</span>
-          </div>
-        )}
-      </div>
-    </button>
+      {confirmOpen && (
+        <StartConfirmModal
+          tournamentName={tournament?.name ?? ''}
+          onConfirm={handleConfirm}
+          onCancel={handleCancel}
+        />
+      )}
+    </>
   )
 }

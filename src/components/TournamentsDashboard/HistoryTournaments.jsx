@@ -54,7 +54,7 @@ export default function HistoryTournaments({ tournaments = [], onSelect, loading
               key={t.id}
               tournament={t}
               organizerUsername={organizerUsername}
-              onClick={() => onSelect(t)}
+              readonly
             />
           ))}
         </div>
